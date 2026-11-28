@@ -77,6 +77,8 @@ def save_cost(data, usd):
     five = obj(obj(data, "rate_limits"), "five_hour")
     if num(five.get("used_percentage")) is not None:
         saved["five_hour_pct"] = num(five.get("used_percentage"))
+        if num(five.get("resets_at")) is not None:
+            saved["five_hour_resets_at"] = num(five.get("resets_at"))
     key = os.path.join(CACHE_DIR, sid + ".json")
     try:
         os.makedirs(CACHE_DIR, exist_ok=True)

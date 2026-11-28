@@ -68,14 +68,19 @@ CACHE_DIR = os.path.expanduser("~/.cache/claude-statusline")
 WARN, DANGER = 250000, 400000  # same thresholds as the context-notice hook
 
 def save_cost(data, usd):
-    """Claude Code records a session's cost only when it exits; keep the live figure for claude-usage."""
+    """Claude Code records a session's cost only when it exits; keep the live figure for claude-usage,
+    and the 5-hour limit use so an agent can read how close it is to the limit."""
     sid = data.get("session_id")
     if not isinstance(sid, str) or usd is None:
         return
+    saved = {"cost": usd}
+    five = obj(obj(data, "rate_limits"), "five_hour")
+    if num(five.get("used_percentage")) is not None:
+        saved["five_hour_pct"] = num(five.get("used_percentage"))
     key = os.path.join(CACHE_DIR, sid + ".json")
     try:
         os.makedirs(CACHE_DIR, exist_ok=True)
-        json.dump({"cost": usd}, open(key + ".tmp", "w"))
+        json.dump(saved, open(key + ".tmp", "w"))
         os.replace(key + ".tmp", key)
     except Exception:
         pass

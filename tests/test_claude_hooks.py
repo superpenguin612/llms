@@ -124,12 +124,13 @@ class TestStatusLine(HookCase):
                         prompt_cache={"warm": True, "expires_at": now + 2520, "hit_ratio": 0.98, "misses": 2,
                                       "last_miss_cause": {"causes": ["model_switch"]}, "recache_tokens_if_cold": 312000},
                         pr={"number": 12, "review_state": "approved"},
-                        cost={"total_cost_usd": 41.2, "total_lines_added": 120, "total_lines_removed": 30})
+                        cost={"total_cost_usd": 41.2, "total_lines_added": 120, "total_lines_removed": 30},
+                        rate_limits={"five_hour": {"used_percentage": 63}})
         self.assertTrue(out.startswith("Opus 5.5 high"))
         for part in ("ctx 312k", "cache 41m", "hit 98%", "2 misses: model switch", "#12 approved", "+120/-30", "$41.20"):
             self.assertIn(part, out)
         saved = json.loads((self.tmp / ".cache/claude-statusline/s.json").read_text())
-        self.assertEqual(saved, {"cost": 41.2})
+        self.assertEqual(saved, {"cost": 41.2, "five_hour_pct": 63})
 
     def test_cache_nearly_cold_and_cold(self):
         now = time.time()

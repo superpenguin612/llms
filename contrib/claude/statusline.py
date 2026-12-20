@@ -69,7 +69,7 @@ WARN, DANGER = 250000, 400000  # same thresholds as the context-notice hook
 
 def save_cost(data, usd):
     """Claude Code records a session's cost only when it exits; keep the live figure for claude-usage,
-    and the 5-hour limit use so an agent can read how close it is to the limit."""
+    and the 5-hour and 7-day limit use so an agent can read how close it is to the limit."""
     sid = data.get("session_id")
     if not isinstance(sid, str) or usd is None:
         return
@@ -79,6 +79,9 @@ def save_cost(data, usd):
         saved["five_hour_pct"] = num(five.get("used_percentage"))
         if num(five.get("resets_at")) is not None:
             saved["five_hour_resets_at"] = num(five.get("resets_at"))
+    week = obj(obj(data, "rate_limits"), "seven_day")
+    if num(week.get("used_percentage")) is not None:
+        saved["seven_day_pct"] = num(week.get("used_percentage"))
     key = os.path.join(CACHE_DIR, sid + ".json")
     try:
         os.makedirs(CACHE_DIR, exist_ok=True)

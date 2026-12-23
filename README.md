@@ -77,6 +77,7 @@ Third-party skills are pinned as git submodules in `vendor/` (updates only when 
 |---|---|
 | `vendor/ponytail` | smallest-complete-change coding style, plus review/audit/debt skills |
 | `vendor/humanizer` | remove AI-writing patterns from prose |
+| `vendor/impeccable` | design and critique of user interfaces; a copy of the instructions only, not a submodule (`UPSTREAM.md` says why) |
 | `vendor/mattpocock-skills` | mattpocock/skills; `tdd` and `diagnosing-bugs` are linked. `skills/grilling` (hard design-tree interviews) is our copy of its `grilling`, changed to ask through a question dialog when the tool has one |
 
 `git submodule update --init`, then `contrib/link-skills` links them (and this repo's `knowledge-base`, `design-walkthrough` and `grilling`) into `~/.codex/skills` and `~/.claude/skills`.
